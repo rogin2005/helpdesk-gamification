@@ -9,5 +9,55 @@ generator client {
 }
 
 datasource db {
-  provider = "postgresql"
+  provider = "sqlite"
+}
+
+model Category {
+  id         Int      @id @default(autoincrement())
+  name       String   @unique // Ex: Rede, Hardware, Software
+  baseWeight Int      @default(5) // Peso base para calcular complexidade
+  tickets    Ticket[]
+}
+
+model Agent {
+  id              Int           @id @default(autoincrement())
+  name            String
+  maxCapacity     Int           @default(8) // Máximo de chamados simultâneos
+  efficiencyScore Int           @default(1000) // Pontos da gamificação
+  tickets         Ticket[]      // Chamados atribuídos a ele
+  workloadLogs    WorkloadLog[] // Histórico de carga
+}
+
+model WorkloadLog {
+  id                 Int      @id @default(autoincrement())
+  agentId            Int
+  agent              Agent    @relation(fields: [agentId], references: [id])
+  activeTicketsCount Int
+  calculatedSlaPenalty Float?  // em minutos, pode ser nulo
+  loggedAt           DateTime @default(now())
+}
+
+model Ticket {
+  id                   Int       @id @default(autoincrement())
+  title                String
+  description          String
+  impact               String    @default("individual") // 'individual', 'sector', 'company'
+  
+  // Chaves estrangeiras
+  categoryId           Int
+  category             Category  @relation(fields: [categoryId], references: [id])
+  assignedTo           Int?      // Pode ser nulo antes de atribuir
+  agent                Agent?    @relation(fields: [assignedTo], references: [id])
+
+  // Controle de Complexidade (Camada 2 e 3)
+  systemWeight         Int       @default(5) // Calculado pelo sistema (categoria + impacto)
+  attendantComplexity  Int       @default(3) // De 1 a 5, definido pelo atendente na triagem
+  
+  // SLA e Status
+  slaDeadline          DateTime? // Data/hora limite para resolver
+  status               String    @default("open") // open, in_progress, resolved, closed
+  
+  // Timestamps
+  createdAt            DateTime  @default(now())
+  updatedAt            DateTime  @updatedAt
 }
