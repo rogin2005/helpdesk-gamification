@@ -21,7 +21,7 @@ model Category {
 
 model Agent {
   id              Int           @id @default(autoincrement())
-  name            String
+  name            String        @unique
   maxCapacity     Int           @default(8) // Máximo de chamados simultâneos
   efficiencyScore Int           @default(1000) // Pontos da gamificação
   tickets         Ticket[]      // Chamados atribuídos a ele
