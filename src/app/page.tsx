@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { createTicket } from "@/actions/tickets";
+import Link from "next/link";
 
 export default function Home() {
   const [loading, setLoading] = useState(false);
@@ -36,6 +37,7 @@ export default function Home() {
 
   return (
     <main className="max-w-2xl mx-auto p-8">
+
       <h1 className="text-3xl font-bold mb-6">📋 Novo Chamado</h1>
 
       <form action={handleSubmit} className="space-y-4">
@@ -112,6 +114,10 @@ export default function Home() {
           {loading ? "Criando..." : "Criar Chamado"}
         </button>
       </form>
+
+      <Link href="/tickets" className="text-blue-600 hover:underline block mt-4">
+        Ver todos os chamados →
+      </Link>
 
       {error && (
         <div className="mt-6 p-4 bg-red-100 border border-red-400 text-red-700 rounded">

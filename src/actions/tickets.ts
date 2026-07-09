@@ -100,3 +100,22 @@ export async function createTicket(data: CreateTicketInput) {
     };
   }
 }
+
+
+export async function getTickets() {
+  try {
+    const tickets = await prisma.ticket.findMany({
+      include: {
+        category: true,
+        agent: true,
+      },
+      orderBy: {
+        createdAt: 'desc', // mais recentes primeiro
+      },
+    });
+    return { success: true, tickets };
+  } catch (error) {
+    console.error("Erro ao buscar chamados:", error);
+    return { success: false, error: "Erro ao carregar chamados" };
+  }
+}
